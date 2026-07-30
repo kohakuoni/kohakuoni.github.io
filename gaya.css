@@ -1,0 +1,82 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.nav_utama {
+    background: #2c3e50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 25px;
+    position: relative;
+}
+
+.logo_kiri {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.butang_menu {
+    display: none;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.menu_kanan {
+    display: flex;
+    gap: 20px;
+}
+
+.pautan_menu {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.pautan_menu:hover {
+    color: #f39c12;
+}
+
+.kandungan {
+    padding: 30px;
+}
+
+#kotakMesej {
+    margin-top: 20px;
+    padding: 12px;
+    background: #e8f4fd;
+    border-radius: 6px;
+    color: #2c3e50;
+    display: none;
+}
+
+/* Untuk Telefon Sahaja */
+@media (max-width: 600px) {
+    .butang_menu {
+        display: block;
+    }
+
+    .menu_kanan {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: #34495e;
+        flex-direction: column;
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .menu_kanan.buka {
+        display: flex;
+    }
+}

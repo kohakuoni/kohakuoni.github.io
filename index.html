@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contoh Navbar + JS</title>
+    <link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+
+<nav class="nav_utama">
+    <div class="logo_kiri">RUMAH SEWA</div>
+
+    <!-- Butang Menu (Nampak Hanya Di Telefon) -->
+    <button class="butang_menu" id="btnMenu" onclick="tukarMenu()">☰</button>
+
+    <div class="menu_kanan" id="senaraiMenu">
+        <a href="#" class="pautan_menu" onclick="tunjukMesej('Halaman Utama'); return false;">Laman utaman</a>
+        <a href="#" class="pautan_menu" onclick="tunjukMesej('Senarai Data'); return false;">Senarai pehuni</a>
+        <a href="#" class="pautan_menu" onclick="tunjukMesej('Tentang Sistem'); return false;">Maklumat tuan rumah</a>
+        <a href="#" class="pautan_menu" onclick="tukarWarnaLatar(); return false;">Tema  Warna</a>
+    </div>
+</nav>
+
+<div class="kandungan">
+    <h1>Selamat Datang</h1>
+    <p>Klik butang menu atau pautan di atas untuk cuba fungsi JavaScript.</p>
+    <div id="kotakMesej"></div>
+</div>
+
+<script src="skrip.js"></script>
+</body>
+</html>
