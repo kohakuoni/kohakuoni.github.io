@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Komitmen Bulanan</title>
+    <style>
+        * {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f4f8;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .borang {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .borang h3 {
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .butang-padam {
+            background: #e74c3c;
+            padding: 6px 12px;
+            width: auto;
+        }
+
+        .jadual {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .baki-hari {
+            font-weight: bold;
+            padding: 5px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .sangat-dekat { background: #f8d7da; color: #721c24; }
+        .dekat { background: #fff3cd; color: #856404; }
+        .masih-lama { background: #d4edda; color: #155724; }
+        .lepas-tarikh { background: #e2e3e5; color: #383d41; }
+
+        .jumlah {
+            background: #d1ecf1;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📋 Sistem Komitmen Bulanan</h1>
+
+<div class="borang">
+    <h3>Tambah Komitmen Baru</h3>
+    <input type="text" id="nama" placeholder="Nama Komitmen (Contoh: Sewa Rumah)" required>
+    <input type="number" id="jumlah" placeholder="Jumlah RM" min="1" step="0.01" required>
+    <select id="kategori">
+        <option value="Rumah">Rumah & Utiliti</option>
+        <option value="Kenderaan">Kenderaan</option>
+        <option value="Makan">Makan & Harian</option>
+        <option value="Lain">Lain-lain</option>
+    </select>
+    <input type="date" id="tarikhBayar" required>
+    <button onclick="tambahKomitmen()">✅ Tambah Senarai</button>
+</div>
+
+<div class="jadual">
+    <table>
+        <thead>
+            <tr>
+                <th>Bil</th>
+                <th>Nama Komitmen</th>
+                <th>Kategori</th>
+                <th>Tarikh Bayar</th>
+                <th>Baki Hari</th>
+                <th>Jumlah (RM)</th>
+                <th>Tindakan</th>
+            </tr>
+        </thead>
+        <tbody id="senarai"></tbody>
+        <tfoot>
+            <tr class="jumlah">
+                <td colspan="5">Jumlah Keseluruhan</td>
+                <td id="total">RM 0.00</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script>
+let senaraiKomitmen = JSON.parse(localStorage.getItem('dataKomitmen')) || [];
+paparkanSemua();
+
+function tambahKomitmen() {
+    let nama = document.getElementById('nama').value.trim();
+    let jumlah = parseFloat(document.getElementById('jumlah').value);
+    let kategori = document.getElementById('kategori').value;
+    let tarikh = document.getElementById('tarikhBayar').value;
+
+    // Semak betul-betul
+    if (!nama || isNaN(jumlah) || jumlah <= 0 || !tarikh) {
+        alert("Sila isi semua dengan betul! Jumlah mesti nombor lebih 0.");
+        return;
+    }
+
+    senaraiKomitmen.push({
+        nama: nama,
+        jumlah: jumlah,
+        kategori: kategori,
+        tarikh: tarikh
+    });
+
+    simpanData();
+    paparkanSemua();
+
+    // Kosongkan borang
+    document.getElementById('nama').value = '';
+    document.getElementById('jumlah').value = '';
+    document.getElementById('tarikhBayar').value = '';
+}
+
+function paparkanSemua() {
+    let bahagianSenarai = document.getElementById('senarai');
+    bahagianSenarai.innerHTML = '';
+    let total = 0;
+    let hariIni = new Date();
+    hariIni.setHours(0, 0, 0, 0);
+
+    senaraiKomitmen.forEach((item, indeks) => {
+        // Pastikan ditambah betul
+        total = total + item.jumlah;
+
+        let tarikhBayar = new Date(item.tarikh);
+        let bezaMasa = tarikhBayar - hariIni;
+        let bakiHari = Math.ceil(bezaMasa / (1000 * 60 * 60 * 24));
+
+        let tulisanHari, kelasWarna;
+        if (bakiHari < 0) {
+            tulisanHari = `Dah lepas ${Math.abs(bakiHari)} hari`;
+            kelasWarna = 'lepas-tarikh';
+        } else if (bakiHari === 0) {
+            tulisanHari = 'Hari ini!';
+            kelasWarna = 'sangat-dekat';
+        } else if (bakiHari === 1) {
+            tulisanHari = 'Esok!';
+            kelasWarna = 'sangat-dekat';
+        } else if (bakiHari <= 3) {
+            tulisanHari = `${bakiHari} hari lagi`;
+            kelasWarna = 'dekat';
+        } else {
+            tulisanHari = `${bakiHari} hari lagi`;
+            kelasWarna = 'masih-lama';
+        }
+
+        bahagianSenarai.innerHTML += `
+            <tr>
+                <td>${indeks + 1}</td>
+                <td>${item.nama}</td>
+                <td>${item.kategori}</td>
+                <td>${tukarTarikhBulan(item.tarikh)}</td>
+                <td><span class="baki-hari ${kelasWarna}">${tulisanHari}</span></td>
+                <td>RM ${item.jumlah.toFixed(2)}</td>
+                <td><button class="butang-padam" onclick="padamKomitmen(${indeks})">Padam</button></td>
+            </tr>
+        `;
+    });
+
+    // Kemas kini jumlah besar
+    document.getElementById('total').innerText = `RM ${total.toFixed(2)}`;
+}
+
+function tukarTarikhBulan(tarikh) {
+    let d = new Date(tarikh);
+    let hari = d.getDate();
+    let bulan = d.toLocaleDateString('ms-MY', { month: 'long' });
+    return `${hari} ${bulan}`;
+}
+
+function padamKomitmen(indeks) {
+    if (confirm("Pasti nak padam rekod ni?")) {
+        senaraiKomitmen.splice(indeks, 1);
+        simpanData();
+        paparkanSemua();
+    }
+}
+
+function simpanData() {
+    localStorage.setItem('dataKomitmen', JSON.stringify(senaraiKomitmen));
+}
+</script>
+
+</body>
+</html>
